@@ -1,19 +1,18 @@
-import React, { useContext } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { ShoppingCart, Plus, Minus, Trash2, ArrowLeft, Lock, MessageCircle } from 'lucide-react'
+import React from 'react'
+import { Link } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
-import { AuthContext } from '../context/AuthContext'
 
 const Cart = () => {
   const { cartItems, updateQuantity, removeFromCart, getCartTotal } = useCart()
-  const navigate=useNavigate()
-  const { isLoggedIn } = useContext(AuthContext)
+
   const handleQuantityChange = (productId, newQty) => {
     if (newQty <= 0) {
       removeFromCart(productId)
     } else {
-      // updateQuantity now takes the absolute quantity value
-      updateQuantity(productId, newQty)
+      const currentItem = cartItems.find(item => (item._id || item.id) === productId)
+      if (currentItem) {
+        updateQuantity(productId, newQty - currentItem.qty)
+      }
     }
   }
   const removeItem = (productId) => {
@@ -27,7 +26,7 @@ const Cart = () => {
   return (
     <main>
       {/* PAGE HEADER */}
-      <section className='bg-gradient-to-r from-blue-50 to-pink-50 py-12 px-6 md:px-8 lg:px-12'>
+      <section className='bg-gradient-to-r from-purple-50 to-indigo-50 py-12 px-6 md:px-8 lg:px-12'>
         <div className='container mx-auto'>
           <h1 className='text-3xl md:text-4xl font-bold text-gray-800 mb-2'>Shopping Cart</h1>
           <p className='text-gray-600'>Review and manage your items</p>
@@ -40,7 +39,7 @@ const Cart = () => {
           {cartItems.length === 0 ? (
             <div className='text-center py-20'>
               <div className='flex justify-center mb-4'>
-                <ShoppingCart size={80} className='text-gray-300' />
+                <i className='fas fa-shopping-cart text-8xl text-gray-300'></i>
               </div>
               <h2 className='text-2xl font-bold text-gray-800 mb-2'>Your cart is empty</h2>
               <p className='text-gray-600 mb-6'>Add some items to get started!</p>
@@ -55,7 +54,7 @@ const Cart = () => {
                 <div className='bg-white border border-gray-200 rounded-lg overflow-hidden'>
                   {cartItems.map((item) => {
                     const productId = item._id || item.id
-                    const image = item.image || item.images?.[0] || item.product.imageUrls?.[0]
+                    const image = item.image || item.images?.[0] || item.imageUrls?.[0]
                     return (
                     <div key={productId} className='flex items-center gap-6 p-6 border-b border-gray-200 hover:bg-gray-50'>
                       <img 
@@ -72,33 +71,33 @@ const Cart = () => {
 
                       <div className='flex items-center gap-3'>
                         <button
-                          onClick={() => handleQuantityChange(productId, item.quantity - 1)}
+                          onClick={() => handleQuantityChange(productId, item.qty - 1)}
                           className='w-8 h-8 border border-gray-300 rounded flex items-center justify-center hover:bg-gray-100'
                         >
-                          <Minus size={16} />
+                          <i className='fas fa-minus text-sm'></i>
                         </button>
                         <input
                           type='number'
-                          value={item.quantity}
+                          value={item.qty}
                           onChange={(e) => handleQuantityChange(productId, parseInt(e.target.value))}
                           className='w-12 border border-gray-300 rounded text-center py-1'
                           min='1'
                         />
                         <button
-                          onClick={() => handleQuantityChange(productId, item.quantity + 1)}
+                          onClick={() => handleQuantityChange(productId, item.qty + 1)}
                           className='w-8 h-8 border border-gray-300 rounded flex items-center justify-center hover:bg-gray-100'
                         >
-                          <Plus size={16} />
+                          <i className='fas fa-plus text-sm'></i>
                         </button>
                       </div>
 
-                      <p className='font-bold text-gray-800 w-24 text-right'>Rs. {((item.price || 0) * (item.quantity || 1)).toLocaleString()}</p>
+                      <p className='font-bold text-gray-800 w-24 text-right'>Rs. {((item.price || 0) * (item.qty || 1)).toLocaleString()}</p>
 
                       <button
                         onClick={() => removeItem(productId)}
                         className='text-red-600 hover:text-red-700 w-8 h-8 flex items-center justify-center hover:bg-red-50 rounded'
                       >
-                        <Trash2 size={18} />
+                        <i className='fas fa-trash text-lg'></i>
                       </button>
                     </div>
                     )
@@ -106,7 +105,7 @@ const Cart = () => {
                 </div>
 
                 <Link to='/products' className='inline-flex items-center gap-2 mt-6 text-blue-600 font-bold hover:underline'>
-                  <ArrowLeft size={16} /> Continue Shopping
+                  <i className='fas fa-arrow-left'></i> Continue Shopping
                 </Link>
               </div>
 
@@ -135,10 +134,10 @@ const Cart = () => {
                     <span className='text-blue-600'>Rs. {total.toLocaleString()}</span>
                   </div>
 
-                  <div onClick={isLoggedIn ? () => navigate('/checkout') : () => navigate('/login')} className='w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 flex items-center justify-center gap-2 mb-3'>
-                    <Lock size={18} />
+                  <Link to='/checkout' className='w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 flex items-center justify-center gap-2 mb-3'>
+                    <i className='fas fa-lock'></i>
                     Proceed to Checkout
-                  </div>
+                  </Link>
 
                   <button className='w-full border-2 border-gray-300 py-3 rounded-lg font-bold text-gray-700 hover:bg-gray-100'>
                     Continue Shopping
@@ -148,7 +147,7 @@ const Cart = () => {
                   <div className='mt-6 pt-6 border-t border-gray-300'>
                     <p className='text-sm text-gray-600 mb-3'>Need help?</p>
                     <a href='https://wa.me/9779823939106' className='inline-flex items-center gap-2 text-green-600 font-medium hover:underline'>
-                      <MessageCircle size={18} />
+                      <i className='fas fa-comment'></i>
                       Chat on WhatsApp
                     </a>
                   </div>

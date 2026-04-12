@@ -65,13 +65,15 @@ function Sidebar({ collapsed, setCollapsed, activePage, setPage }) {
 
   return (
     <aside
-      className="fixed top-0 left-0 h-screen bg-gradient-to-b from-gray-900 to-slate-900 flex flex-col z-50 overflow-hidden transition-all duration-300"
+      className="fixed top-0 left-0  h-screen bg-gradient-to-b from-gray-900 to-slate-900 flex flex-col z-50 overflow-hidden transition-all duration-300"
       style={{ width: w }}
     >
       {/* Brand */}
       <div className="px-4 py-5 border-b border-white/10 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <img src='/fonts/assets/Logo.png' alt='Radhana Art Logo' className='w-9 h-9 rounded-2xl flex-shrink-0 object-cover' />
+          <div className="w-9 h-9 bg-gradient-to-br from-primary-600 to-accent-600 rounded-2xl flex items-center justify-center flex-shrink-0">
+              <img src="/fonts/assets/Logo.png" alt="Radhana Art Logo" className="w-24 mb-1" />
+          </div>
           {!collapsed && (
             <div>
               <p className="text-white font-poppins font-semibold text-sm m-0">

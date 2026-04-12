@@ -1,7 +1,7 @@
 import React, { useContext } from 'react'
 import { User, Mail, Phone, MapPin, Calendar, LogOut } from 'lucide-react'
 import { AuthContext } from '../../../context/AuthContext'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 const SettingsPage = () => {
   const { user, logout } = useContext(AuthContext)
@@ -23,9 +23,14 @@ const SettingsPage = () => {
   return (
     <div className='space-y-6'>
       {/* Page Header */}
-      <div>
+      <div className='flex justify-between items-center'>
+        <div>
         <h1 className='text-3xl font-bold text-gray-800 mb-2'>Admin Settings</h1>
         <p className='text-gray-600'>Manage your admin profile and preferences</p>
+      </div>
+      <Link to="/" className='text-blue-600 hover:text-blue-800 font-semibold'>
+        View Store
+      </Link>
       </div>
 
       {/* Admin Profile Card */}

@@ -223,16 +223,21 @@ const InvoicePreview = ({ invoice, onClose }) => {
               marginBottom: 24,
             }}
           >
-            <img
-              src="/fonts/assets/Logo.png"
-              alt="Radhana Art Logo"
+            <div
               style={{
                 width: 64,
                 height: 64,
-                objectFit: "cover",
+                background: "#fff2",
                 borderRadius: 8,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
               }}
-            />
+            >
+              <span style={{ color: "#fff", fontWeight: 700, fontSize: 20 }}>
+                RA
+              </span>
+            </div>
             <div style={{ textAlign: "right" }}>
               <h1
                 style={{
@@ -708,7 +713,7 @@ const InvoiceModal = ({ onClose, onSave, orders, editData, invoiceType }) => {
 
   const filteredOrders = orders.filter(
     (o) =>
-      !o.isInvoiceGenerated && o.status==="delivered" &&
+      !o.isInvoiceGenerated &&
       ((o.orderNumber || "").toLowerCase().includes(orderSearch.toLowerCase()) ||
         (o.shippingAddress?.firstName || "")
           .toLowerCase()

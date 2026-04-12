@@ -1,6 +1,5 @@
 import React, { useState, useContext, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Check, Wallet, CreditCard, Phone, Building, Lock, MessageCircle, AlertCircle } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 import { AuthContext } from '../context/AuthContext'
 import { axiosInstance } from '../utils/axios'
@@ -54,10 +53,6 @@ const Checkout = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    if(!isLoggedIn){
-      navigate('/login')
-      return
-    }
 
     // Validation
     if (!formData.firstName || !formData.lastName || !formData.email || !formData.phone || !formData.address || !formData.city) {
@@ -73,7 +68,7 @@ const Checkout = () => {
     console.log('Cart items:', cartItems);
 
     // Validate each cart item
-    const invalidItems = cartItems.filter(item => !item.price || item.quantity < 1 || !item.product && !item._id && !item.id);
+    const invalidItems = cartItems.filter(item => !item.price || item.qty < 1 || !item._id && !item.id);
     if (invalidItems.length > 0) {
       console.error('Invalid items found:', invalidItems);
       setError('Some cart items have invalid data. Please review your cart.')
@@ -88,8 +83,8 @@ const Checkout = () => {
       const items = cartItems.map(item => {
         console.log('Processing item:', item);
         return {
-          product: item.product || item._id || item.id, // Handle both formats
-          quantity: item.quantity || 1,
+          product: item._id || item.id, // Handle both _id and id
+          quantity: item.qty || 1,
           price: Math.max(0, item.price), // Ensure positive price
         };
       });
@@ -157,6 +152,9 @@ const Checkout = () => {
       
       // Show success
       setOrderPlaced(true)
+      
+      // Scroll to top
+      window.scrollTo(0, 0)
     } catch (err) {
       console.error('Order creation error:', err)
       const errorMessage = err.response?.data?.message || err.message || 'Failed to create order. Please try again.'
@@ -170,10 +168,10 @@ const Checkout = () => {
   if (cartItems.length === 0 && !orderPlaced) {
     return (
       <main>
-        <section className='min-h-[calc(100vh-200px)] flex items-center justify-center px-6 md:px-8 lg:px-12 py-12 bg-gradient-to-br from-blue-50 to-pink-50'>
+        <section className='min-h-[calc(100vh-200px)] flex items-center justify-center px-6 md:px-8 lg:px-12 py-12 bg-gradient-to-br from-purple-50 to-indigo-50'>
           <div className='w-full max-w-md text-center'>
             <div className='inline-flex items-center justify-center w-24 h-24 bg-yellow-100 rounded-full mb-6'>
-              <AlertCircle size={60} className='text-yellow-600' />
+              <i className='fas fa-exclamation-circle text-6xl text-yellow-600'></i>
             </div>
             <h1 className='text-3xl font-bold text-gray-800 mb-3'>Cart is Empty</h1>
             <p className='text-gray-600 mb-8'>Add some products before checking out</p>
@@ -190,10 +188,10 @@ const Checkout = () => {
   if (orderPlaced) {
     return (
       <main>
-        <section className='min-h-[calc(100vh-200px)] flex items-center justify-center px-6 md:px-8 lg:px-12 py-12 bg-gradient-to-br from-green-50 to-blue-50'>
+        <section className='min-h-[calc(100vh-200px)] flex items-center justify-center px-6 md:px-8 lg:px-12 py-12 bg-gradient-to-br from-violet-50 to-purple-50'>
           <div className='w-full max-w-md text-center'>
             <div className='inline-flex items-center justify-center w-24 h-24 bg-green-100 rounded-full mb-6'>
-              <Check size={60} className='text-green-600' />
+              <i className='fas fa-check text-6xl text-green-600'></i>
             </div>
             <h1 className='text-3xl font-bold text-gray-800 mb-3'>Order Confirmed!</h1>
             <p className='text-gray-600 mb-2'>Thank you for your purchase</p>
@@ -213,7 +211,7 @@ const Checkout = () => {
                 Back to Home
               </Link>
               <a href='https://wa.me/9779823939106' className='w-full inline-flex items-center justify-center gap-2 bg-green-600 text-white py-3 rounded-lg font-bold hover:bg-green-700'>
-                <MessageCircle size={18} />
+                <i className='fas fa-comment'></i>
                 Chat with Us
               </a>
             </div>
@@ -225,7 +223,7 @@ const Checkout = () => {
 
   return (
     <main>
-      <section className='bg-gradient-to-r from-blue-50 to-pink-50 py-12 px-6 md:px-8 lg:px-12'>
+      <section className='bg-gradient-to-r from-purple-50 to-violet-50 py-12 px-6 md:px-8 lg:px-12'>
         <div className='container mx-auto'>
           <h1 className='text-3xl md:text-4xl font-bold text-gray-800 mb-2'>Checkout</h1>
           <p className='text-gray-600'>Complete your purchase</p>
@@ -241,7 +239,7 @@ const Checkout = () => {
 
               {error && (
                 <div className='mb-6 p-4 bg-red-50 border-2 border-red-500 rounded-lg flex items-center gap-3'>
-                  <AlertCircle size={24} className='text-red-600' />
+                  <i className='fas fa-circle-exclamation text-2xl text-red-600'></i>
                   <div>
                     <p className='font-bold text-red-800'>Error</p>
                     <p className='text-sm text-red-700'>{error}</p>
@@ -342,12 +340,11 @@ const Checkout = () => {
 
                   <div className='space-y-3'>
                     {[
-                      { id: 'khalti', name: 'Khalti', icon: Wallet },
-                      { id: 'esewa', name: 'eSewa', icon: CreditCard },
-                      { id: 'fonepay', name: 'FonePay', icon: Phone },
-                      { id: 'bank', name: 'Bank Transfer', icon: Building },
+                      { id: 'khalti', name: 'Khalti', icon: 'fa-wallet' },
+                      { id: 'esewa', name: 'eSewa', icon: 'fa-credit-card' },
+                      { id: 'fonepay', name: 'FonePay', icon: 'fa-mobile' },
+                      { id: 'bank', name: 'Bank Transfer', icon: 'fa-building' },
                     ].map((method) => {
-                      const IconComponent = method.icon
                       return (
                         <label key={method.id} className='flex items-center gap-3 p-3 border-2 border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50'>
                           <input
@@ -358,7 +355,7 @@ const Checkout = () => {
                             onChange={handleChange}
                             className='w-4 h-4'
                           />
-                          <IconComponent size={20} className='text-blue-600' />
+                          <i className={`fas ${method.icon} text-xl text-blue-600`}></i>
                           <span className='font-medium text-gray-800'>{method.name}</span>
                         </label>
                       )
@@ -371,7 +368,7 @@ const Checkout = () => {
                   disabled={loading}
                   className='w-full bg-blue-600 text-white py-4 rounded-lg font-bold hover:bg-blue-700 transition text-lg mt-8 flex items-center justify-center gap-2 disabled:bg-gray-400 disabled:cursor-not-allowed'
                 >
-                  <Lock size={20} />
+                  <i className='fas fa-lock'></i>
                   {loading ? 'Processing...' : `Place Order - Rs. ${getCartTotal()}`}
                 </button>
               </form>
@@ -386,16 +383,16 @@ const Checkout = () => {
                   {cartItems.map((item) => (
                     <div key={item._id || item.id} className='flex items-center gap-4'>
                       <img 
-                        src={item.image || item.product.imageUrls?.[0]} 
+                        src={item.image || item.imageUrls?.[0]} 
                         alt={item.name}
                         className='w-16 h-16 object-cover rounded'
                         onError={(e) => e.target.src = 'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27100%27 height=%27100%27%3E%3Crect fill=%27%23f0f0f0%27 width=%27100%27 height=%27100%27/%3E%3C/svg%3E'}
                       />
                       <div className='flex-1'>
-                        <p className='font-bold text-gray-800'>{item.product.name}</p>
-                        <p className='text-sm text-gray-600'>Qty: {item.quantity}</p>
+                        <p className='font-bold text-gray-800'>{item.name}</p>
+                        <p className='text-sm text-gray-600'>Qty: {item.qty}</p>
                       </div>
-                      <p className='font-bold'>Rs. {item.product.price * item.quantity}</p>
+                      <p className='font-bold'>Rs. {item.price * item.qty}</p>
                     </div>
                   ))}
                 </div>
@@ -417,7 +414,7 @@ const Checkout = () => {
 
                 <div className='mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg'>
                   <p className='text-xs text-blue-600 font-medium mb-2 flex items-center gap-2'>
-                    <Lock size={14} /> Your payment is secure
+                    <i className='fas fa-lock text-sm'></i> Your payment is secure
                   </p>
                   <p className='text-xs text-blue-600'>This connection is encrypted with SSL</p>
                 </div>

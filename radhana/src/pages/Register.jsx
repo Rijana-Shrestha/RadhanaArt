@@ -1,6 +1,5 @@
 import React, { useContext, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { UserPlus } from 'lucide-react'
 import { AuthContext } from '../context/AuthContext'
 
 const Register = () => {
@@ -72,11 +71,13 @@ const Register = () => {
 
   return (
     <main>
-      <section className='min-h-[calc(100vh-200px)] flex items-center justify-center px-6 md:px-8 lg:px-12 py-12 bg-gradient-to-br from-blue-50 to-pink-50'>
+      <section className='min-h-[calc(100vh-200px)] flex items-center justify-center px-6 md:px-8 lg:px-12 py-12 bg-gradient-to-br from-purple-50 to-indigo-50'>
         <div className='w-full max-w-md'>
           {/* Logo */}
           <div className='text-center mb-10'>
-            <img src='/fonts/assets/Logo.png' alt='Radhana Art Logo' className='w-16 h-16 rounded-xl mb-4 mx-auto object-cover' />
+            <div className='inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-600 to-red-600 rounded-xl mb-4'>
+              <span className='text-white font-bold text-2xl'>RA</span>
+            </div>
             <h1 className='text-2xl font-bold text-gray-800'>Create Account</h1>
             <p className='text-gray-600 text-sm mt-1'>Join us for exclusive deals</p>
           </div>
@@ -188,7 +189,7 @@ const Register = () => {
                 disabled={loading}
                 className='w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition flex items-center justify-center gap-2 disabled:bg-gray-400 disabled:cursor-not-allowed'
               >
-                <UserPlus size={18} />
+                <i className='fas fa-user-plus'></i>
                 {loading ? 'Creating Account...' : 'Create Account'}
               </button>
             </form>

@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import NavBar from './components/NavBar'
 import ProtectedAuthRoute from './components/ProtectedRoute'
@@ -15,14 +15,19 @@ import Register from './pages/Register'
 import Cart from './pages/Cart'
 import Checkout from './pages/Checkout'
 import AdminDashboard from './pages/AdminDashboard'
-import Footer from './components/Footer'
-import { AdminProvider } from './context/AdminContext'
 import ProfilePage from './pages/ProfilePage'
 import EditPage from './pages/EditPage'
+import Footer from './components/Footer'
+import { AdminProvider } from './context/AdminContext'
 
 const App = () => {
   const location = useLocation()
   const isAuthPage = location.pathname === '/login' || location.pathname === '/register' || location.pathname === '/admin-dashboard'
+
+  // Scroll to top when route changes
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [location.pathname])
 
   return (
     <div className="flex flex-col min-h-screen">

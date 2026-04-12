@@ -1,24 +1,21 @@
 import React, { useContext } from 'react'
-import { Navigate } from 'react-router-dom'
 import { AuthContext } from '../context/AuthContext'
 
 /**
- * AdminHomeGuard - Redirects admins to dashboard, allows others to home
- * Used to prevent admins from accessing the home page
+ * AdminHomeGuard - Allows everyone to access home page
+ * Admins can now view the store alongside regular users
  */
 const AdminHomeGuard = ({ children }) => {
-  const { isLoggedIn, user, loading } = useContext(AuthContext)
+  const { loading, user } = useContext(AuthContext)
   
   if (loading) {
     return <div className='flex items-center justify-center h-screen'>Loading...</div>
   }
-  
-  // If user is logged in and is an admin, redirect to dashboard
-  if (isLoggedIn && user?.roles && user.roles.includes('ADMIN')) {
-    return <Navigate to="/admin-dashboard" replace />
+  if(!user.roles && !user.roles.includes('admin')) {
+    return <div className='flex items-center justify-center h-screen'>Unauthorized</div>
   }
   
-  // Otherwise, show the home page
+  // Allow everyone to view the home page, including admins
   return children
 }
 

@@ -1,5 +1,4 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
-import { axiosInstance } from '../utils/axios';
 
 export const CartContext = createContext();
 
@@ -7,127 +6,101 @@ export const useCart = () => {
   return useContext(CartContext);
 };
 
+const CART_STORAGE_KEY = 'radhana_art_cart';
+
 export const CartProvider = ({ children }) => {
   const [cartItems, setCartItems] = useState([]);
   const [isLoaded, setIsLoaded] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
 
-  // Load cart from backend on mount
+  // Load cart from localStorage on mount
   useEffect(() => {
-    fetchCart();
+    try {
+      const savedCart = localStorage.getItem(CART_STORAGE_KEY);
+      if (savedCart) {
+        const parsedCart = JSON.parse(savedCart);
+        setCartItems(Array.isArray(parsedCart) ? parsedCart : []);
+      }
+    } catch (error) {
+      console.error('Failed to load cart from localStorage:', error);
+      setCartItems([]);
+    }
+    setIsLoaded(true);
   }, []);
 
-  const fetchCart = async () => {
-    try {
-      setLoading(true);
-      const response = await axiosInstance.get('/cart');
-      setCartItems(response.data.items || []);
-      setError(null);
-    } catch (error) {
-      console.error('Failed to load cart from backend:', error);
-      // Fall back to empty cart if not logged in or error
-      setCartItems([]);
-      setError(error.message);
-    } finally {
-      setLoading(false);
-      setIsLoaded(true);
+  // Save cart to localStorage whenever it changes
+  useEffect(() => {
+    if (isLoaded) {
+      try {
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
+      } catch (error) {
+        console.error('Failed to save cart to localStorage:', error);
+      }
     }
-  };
+  }, [cartItems, isLoaded]);
 
-  const addToCart = async (product) => {
+  const addToCart = (product) => {
     if (!product) {
       console.error('Product is required to add to cart');
       return;
     }
 
-    const productId = product._id || product.id;
-    
-    if (!productId) {
-      console.error('Product must have an _id or id field');
-      return;
-    }
+    setCartItems((prevItems) => {
+      // Use _id (MongoDB) or id (fallback) as unique identifier
+      const productId = product._id || product.id;
+      
+      if (!productId) {
+        console.error('Product must have an _id or id field');
+        return prevItems;
+      }
 
-    try {
-      setLoading(true);
-      const response = await axiosInstance.post('/cart/add', {
-        product: productId,
-        quantity: 1,
+      const existingItem = prevItems.find((item) => (item._id || item.id) === productId);
+      
+      if (existingItem) {
+        return prevItems.map((item) =>
+          (item._id || item.id) === productId ? { ...item, qty: (item.qty || 1) + 1 } : item
+        );
+      }
+      
+      // Ensure product has all required fields
+      return [...prevItems, { 
+        ...product, 
+        _id: product._id || product.id, 
+        qty: 1,
         price: product.price || 0,
         name: product.name || 'Unknown Product'
-      });
-      setCartItems(response.data.items || []);
-      setError(null);
-    } catch (error) {
-      console.error('Error adding to cart:', error);
-      setError(error.message || 'Failed to add item to cart');
-    } finally {
-      setLoading(false);
-    }
+      }];
+    });
   };
 
-  const removeFromCart = async (productId) => {
-    try {
-      setLoading(true);
-      const response = await axiosInstance.delete('/cart/remove', {
-        data: { productId }
-      });
-      setCartItems(response.data.items || []);
-      setError(null);
-    } catch (error) {
-      console.error('Error removing from cart:', error);
-      setError(error.message || 'Failed to remove item from cart');
-    } finally {
-      setLoading(false);
-    }
+  const removeFromCart = (productId) => {
+    setCartItems((prevItems) => 
+      prevItems.filter((item) => (item._id || item.id) !== productId)
+    );
   };
 
-  const updateQuantity = async (productId, newQuantity) => {
-    if (newQuantity <= 0) {
-      await removeFromCart(productId);
-      return;
-    }
-
-    try {
-      setLoading(true);
-      const response = await axiosInstance.put('/cart/update', {
-        productId,
-        quantity: newQuantity
+  const updateQuantity = (productId, amount) => {
+    setCartItems((prevItems) => {
+      const result = prevItems.map((item) => {
+        if ((item._id || item.id) === productId) {
+          const newQty = (item.qty || 1) + amount;
+          return { ...item, qty: newQty > 0 ? newQty : 0 };
+        }
+        return item;
       });
-      setCartItems(response.data.items || []);
-      setError(null);
-    } catch (error) {
-      console.error('Error updating quantity:', error);
-      setError(error.message || 'Failed to update quantity');
-    } finally {
-      setLoading(false);
-    }
+      return result.filter((item) => item.qty > 0);
+    });
   };
 
-  const clearCart = async () => {
-    try {
-      setLoading(true);
-      await axiosInstance.delete('/cart/clear');
-      setCartItems([]);
-      setError(null);
-    } catch (error) {
-      console.error('Error clearing cart:', error);
-      setError(error.message || 'Failed to clear cart');
-    } finally {
-      setLoading(false);
-    }
+  const clearCart = () => {
+    setCartItems([]);
   };
 
   const getCartTotal = () => {
-    return cartItems.reduce((total, item) => {
-      const itemPrice = item.price || 0;
-      const itemQty = item.quantity || 1;
-      return total + (itemPrice * itemQty);
-    }, 0);
+    return cartItems.reduce((total, item) => total + ((item.price || 0) * (item.qty || 1)), 0);
   };
 
   const getCartCount = () => {
-    return cartItems.reduce((count, item) => count + (item.quantity || 1), 0);
+    return cartItems.reduce((count, item) => count + (item.qty || 1), 0);
   };
 
   // Get cart summary for display
